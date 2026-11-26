@@ -13,7 +13,7 @@ use std::sync::Arc;
         ("project" = String, Path, description = "Project slug or id")
     ),
     responses(
-        (status = OK, body = ProjectInfo)
+        (status = OK, description = "Project and its deployed release", body = ProjectInfo)
     )
 )]
 pub async fn project_info(

@@ -44,7 +44,7 @@ pub struct EvaluateDetailsResponse {
     ),
     request_body = EvaluateRequest,
     responses(
-        (status = OK, body = EvaluateResponse)
+        (status = OK, description = "Evaluation result", body = EvaluateResponse)
     )
 )]
 pub async fn evaluate(

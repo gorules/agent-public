@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.4](https://github.com/gorules/agent/compare/v2.0.3...v2.0.4) (2026-11-26)
+
+
+### Bug Fixes
+
+* **GRL-819:** bump tsgo-wasm to 0.3.1 for wasmtime 48 ([#105](https://github.com/gorules/agent/issues/105)) ([d02c6b0](https://github.com/gorules/agent/commit/d02c6b099b6160c1a258bfecfe5267164776fa34))
+* **GRL-819:** bump zip to 9.0.5 and utoipa-swagger-ui to 10 ([#102](https://github.com/gorules/agent/issues/102)) ([09eaa6c](https://github.com/gorules/agent/commit/09eaa6c0179f1808fb1a7b6da5ccc491ce2a7242))
+
 ## [2.0.3](https://github.com/gorules/agent/compare/v2.0.2...v2.0.3) (2026-11-06)
 
 

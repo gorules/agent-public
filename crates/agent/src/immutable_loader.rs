@@ -269,7 +269,7 @@ where
                 continue;
             }
 
-            let original_name = file_reader.name().to_string();
+            let original_name = file_reader.name()?.to_string();
             let name = original_name.to_lowercase();
             let Ok(content) = serde_json::from_reader::<_, FileContent>(file_reader) else {
                 return Err(anyhow!("failed to parse decision content for file {name}"));

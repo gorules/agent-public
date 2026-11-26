@@ -4,7 +4,7 @@ use axum::http::StatusCode;
     get,
     path = "/api/health",
     responses(
-        (status = OK, body = String)
+        (status = OK, description = "Agent is healthy", body = String)
     )
 )]
 pub async fn health() -> (StatusCode, &'static str) {
@@ -15,7 +15,7 @@ pub async fn health() -> (StatusCode, &'static str) {
     get,
     path = "/api/version",
     responses(
-        (status = OK, body = String)
+        (status = OK, description = "Agent version", body = String)
     )
 )]
 pub async fn version() -> (StatusCode, String) {

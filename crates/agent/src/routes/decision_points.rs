@@ -12,7 +12,7 @@ use serde::Serialize;
         ("project" = String, Path, description = "Project slug or id")
     ),
     responses(
-        (status = OK, body = DecisionPointsResponse)
+        (status = OK, description = "Decision entrypoints of the deployed release", body = DecisionPointsResponse)
     )
 )]
 pub async fn decision_points(

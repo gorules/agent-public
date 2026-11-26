@@ -1,6 +1,6 @@
 [package]
 name = "agent"
-version = "2.0.3"
+version = "2.0.4"
 authors.workspace = true
 edition.workspace = true
 
@@ -39,16 +39,16 @@ serde_json.workspace = true
 strum = "0.28"
 strum_macros = "0.28"
 itertools = "0.15"
-utoipa = { version = "5", features = ["rc_schema"] }
-utoipa-axum = "0.2"
-utoipa-swagger-ui = { version = "9", features = ["axum"] }
+utoipa = { version = "6", features = ["rc_schema"] }
+utoipa-axum = "0.3"
+utoipa-swagger-ui = { version = "10", features = ["axum"] }
 utoipa-swagger-ui-vendored = "0.1"
 walkdir = "2.5"
-tsgo-wasm = "0.3"
+tsgo-wasm = "0.3.1"
 mimalloc = { version = "*" }
 zen-engine.workspace = true
 zen-expression.workspace = true
-zip = { version = "8.6", default-features = false, features = [
+zip = { version = "9.0.5", default-features = false, features = [
     "aes-crypto",
     "bzip2",
     "deflate64",
@@ -66,7 +66,7 @@ axum-tracing-opentelemetry = { version = "0.38", features = ["tracing_level_info
 tracing-opentelemetry = { version = "0.33", features = ["metrics"] }
 
 [build-dependencies]
-tsgo-wasm = "0.3"
+tsgo-wasm = "0.3.1"
 zstd = "0.13"
 
 [dev-dependencies]
