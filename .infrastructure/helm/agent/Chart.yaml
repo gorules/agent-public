@@ -1,0 +1,21 @@
+apiVersion: v2
+type: application
+name: gorules-agent
+description: GoRules Agent, an open-source rules engine over REST that pulls releases from object storage and reloads them at runtime.
+version: 1.0.0
+appVersion: 2.0.4
+kubeVersion: '>=1.25.0-0'
+home: https://gorules.io
+icon: https://gorules.io/favicon.svg
+sources:
+  - https://github.com/gorules/agent-public
+keywords:
+  - zen-engine
+  - rules engine
+  - business rules engine
+maintainers:
+  - name: GoRules
+    url: https://gorules.io
+annotations:
+  category: Application
+  licenses: MIT

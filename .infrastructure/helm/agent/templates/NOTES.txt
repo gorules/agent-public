@@ -1,0 +1,11 @@
+GoRules Agent {{ .Values.image.tag | default .Chart.AppVersion }} reads releases from {{ .Values.provider.type }}.
+
+{{- if .Values.ingress.enabled }}
+URL: http{{ if .Values.ingress.tls }}s{{ end }}://{{ (first .Values.ingress.hosts).host }}
+{{- else }}
+Try it:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "gorules-agent.fullname" . }} 8080:{{ .Values.service.port }}
+  curl {{ if .Values.tls.enabled }}-k https{{ else }}http{{ end }}://localhost:8080/api/health
+{{- end }}
+
+API docs: /api/docs

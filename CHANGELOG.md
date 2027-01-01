@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.5](https://github.com/gorules/agent/compare/v2.0.4...v2.0.5) (2026-12-31)
+
+
+### Bug Fixes
+
+* **GRL-906:** patch openssl, glibc and vulnerable crates ([#114](https://github.com/gorules/agent/issues/114)) ([be40cad](https://github.com/gorules/agent/commit/be40cad2a7d38cdb48287e36ae11443a8501d3fe))
+
 ## [2.0.4](https://github.com/gorules/agent/compare/v2.0.3...v2.0.4) (2026-11-26)
 
 

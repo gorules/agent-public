@@ -1,0 +1,157 @@
+{{- $p := .Values.provider }}
+{{- if not (has $p.type (list "Zip" "Filesystem" "S3" "AzureStorage" "GCS")) }}
+{{- fail "provider.type must be one of Zip, Filesystem, S3, AzureStorage, GCS" }}
+{{- end }}
+{{- $secret := include "gorules-agent.secretData" . | trim }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "gorules-agent.fullname" . }}
+  labels:
+    {{- include "gorules-agent.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      {{- include "gorules-agent.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/secret: {{ $secret | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "gorules-agent.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "gorules-agent.serviceAccountName" . }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: agent
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          env:
+            - name: PROVIDER__TYPE
+              value: {{ $p.type | quote }}
+            {{- if has $p.type (list "Zip" "Filesystem") }}
+            - name: PROVIDER__ROOT_DIR
+              value: /home/nonroot/data
+            {{- end }}
+            {{- with $p.bucket }}
+            - name: PROVIDER__BUCKET
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $p.prefix }}
+            - name: PROVIDER__PREFIX
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $p.region }}
+            - name: AWS_REGION
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $p.endpoint }}
+            - name: PROVIDER__ENDPOINT
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if $p.forcePathStyle }}
+            - name: PROVIDER__FORCE_PATH_STYLE
+              value: "true"
+            {{- end }}
+            {{- with $p.container }}
+            - name: PROVIDER__CONTAINER
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $p.accountName }}
+            - name: PROVIDER__ACCOUNT_NAME
+              value: {{ . | quote }}
+            {{- end }}
+            - name: POLL_INTERVAL
+              value: {{ .Values.pollInterval | int | quote }}
+            {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- $tlsSecret := and .Values.tls.enabled .Values.tls.existingSecret }}
+          {{- if or $secret $tlsSecret .Values.envFrom }}
+          envFrom:
+            {{- if $secret }}
+            - secretRef:
+                name: {{ include "gorules-agent.fullname" . }}
+            {{- end }}
+            {{- if $tlsSecret }}
+            - secretRef:
+                name: {{ .Values.tls.existingSecret }}
+            {{- end }}
+            {{- with .Values.envFrom }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: http
+              scheme: {{ include "gorules-agent.scheme" . | upper }}
+            periodSeconds: 2
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+              scheme: {{ include "gorules-agent.scheme" . | upper }}
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+              scheme: {{ include "gorules-agent.scheme" . | upper }}
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.dataVolume }}
+            - name: data
+              mountPath: /home/nonroot/data
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        {{- with .Values.dataVolume }}
+        - name: data
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

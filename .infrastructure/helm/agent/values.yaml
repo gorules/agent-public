@@ -1,0 +1,140 @@
+# nameOverride: ''
+# fullnameOverride: ''
+
+image:
+  repository: gorules/agent
+  # Defaults to the chart appVersion
+  tag: ''
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# Ignored when autoscaling is enabled
+replicaCount: 2
+
+# Where the agent pulls releases from
+provider:
+  # Zip | Filesystem | S3 | AzureStorage | GCS
+  type: Zip
+
+  # S3 and GCS
+  bucket: ''
+  # S3, AzureStorage and GCS: only read releases under this prefix (e.g. 'folder/')
+  prefix: ''
+
+  # S3. Leave the keys empty to use IRSA / EKS Pod Identity (serviceAccount.annotations).
+  region: ''
+  endpoint: ''           # S3-compatible storage (RustFS, MinIO, ...)
+  forcePathStyle: false
+  accessKeyId: ''
+  secretAccessKey: ''
+
+  # AzureStorage: accountName for workload identity, or connectionString (shared key / SAS)
+  container: ''
+  accountName: ''
+  connectionString: ''
+
+  # GCS: base64 service account JSON. Leave empty to use GKE Workload Identity.
+  base64Contents: ''
+
+# Zip and Filesystem: volume mounted at /home/nonroot/data with the releases
+dataVolume: {}
+#  persistentVolumeClaim:
+#    claimName: gorules-releases
+
+# How often to check the provider for new releases, in milliseconds (minimum 1000)
+pollInterval: 5000
+
+# Password of encrypted release zips
+releaseZipPassword: ''
+
+# End-to-end encryption: the agent serves HTTPS itself, so traffic stays encrypted up to the pod.
+# Base64-encoded PEM, the same format as BRMS.
+tls:
+  enabled: false
+  cert: ''
+  key: ''
+  # Secret with keys HTTP_SSL__CERT and HTTP_SSL__KEY (base64-encoded PEM), used instead of cert/key
+  existingSecret: ''
+
+# Any other agent setting (CORS_PERMISSIVE, OTEL_ENABLED, TSGO__TIMEOUT, ...)
+env: []
+# - name: OTEL_ENABLED
+#   value: 'true'
+
+# Credentials managed outside the chart, e.g. a Secret with AWS_ACCESS_KEY_ID / PROVIDER__CONNECTION_STRING
+envFrom: []
+# - secretRef:
+#     name: agent-credentials
+
+serviceAccount:
+  create: true
+  name: ''
+  # Cloud identity for the provider:
+  #   AWS:   eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/gorules-agent
+  #   GCP:   iam.gke.io/gcp-service-account: gorules-agent@project.iam.gserviceaccount.com
+  #   Azure: azure.workload.identity/client-id: <client-id>  (plus podLabels azure.workload.identity/use: 'true')
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: ''
+  annotations: {}
+  hosts:
+    - host: agent.your-site.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Gateway API, the successor of Ingress
+httpRoute:
+  enabled: false
+  parentRefs: []
+  # - name: gateway
+  #   namespace: gateway-system
+  hostnames: []
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    memory: 2Gi
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 60
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []

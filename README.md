@@ -66,6 +66,15 @@ PROVIDER__PREFIX=folder/
 AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
 ```
+## Kubernetes
+
+```bash
+helm install agent oci://registry-1.docker.io/gorulescharts/gorules-agent \
+  --set provider.type=S3 --set provider.bucket=<bucket> --set provider.region=<region>
+```
+
+See [.infrastructure/helm](.infrastructure/helm) for values.
+
 ## Rules OpenAPI
 
 `GET /api/rules/{project}` returns an OpenAPI 3 document describing the
